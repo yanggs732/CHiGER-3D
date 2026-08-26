@@ -1,0 +1,80 @@
+functional_pair_reasoning:
+  qwen:
+    model_name_or_path: Qwen/Qwen2.5-VL-7B-Instruct
+    device: cuda
+    torch_dtype: bfloat16
+    min_pixels: 200704
+    max_pixels: 1003520
+    max_new_tokens: 768
+    retries: 1
+  max_candidates_per_prompt: 64
+  qwen_max_candidates_per_subject: 40
+  sparse_positive_output: true
+  use_public_relation_vocabulary: true
+  min_qwen_confidence: 0.40
+  qwen_positive_confidence: 0.90
+  affordance_compatibility:
+    enabled: true
+    fallback_to_all_relations: false
+    relations:
+      blocks water from leaving:
+        subject_terms: [curtain, rod, drain, stopper, plug]
+        object_terms: [shower, bathtub, tub, sink, basin]
+      can shred and chop:
+        subject_terms: [garbage disposal, shredder, chopper, blade, knife]
+        object_terms: [food, apple, bread, egg, pepper, tomato, watermelon, waste]
+      can slice or cut:
+        subject_terms: [knife, blade, cutter]
+        object_terms: [food, apple, bread, egg, pepper, tomato, watermelon]
+      cover or uncover:
+        subject_terms: [curtain, blind, lid, cover, door]
+        object_terms: [window, shower, bathtub, container, pot, jar, toilet]
+      fill with water:
+        subject_terms: [faucet, tap, dispenser, sink]
+        object_terms: [sink, bathtub, tub, cup, mug, pot, kettle, bowl, bottle, jar]
+      hold and support:
+        subject_terms: [holder, rack, shelf, stand, base, table, countertop, rod]
+        object_terms: []
+      key in time and start:
+        subject_terms: [button, key, keypad, control]
+        object_terms: [microwave, oven, clock, timer]
+      operate and control:
+        subject_terms: [remote, control, keyboard, mouse, button, switch]
+        object_terms: [television, tv, laptop, computer, monitor, screen, appliance]
+      plunge to unclog:
+        subject_terms: [plunger, toilet brush, brush]
+        object_terms: [toilet, drain]
+      press to start brewing:
+        subject_terms: [button, switch, power]
+        object_terms: [coffee, brewer, machine]
+      press to start toasting:
+        subject_terms: [button, switch, lever, knob]
+        object_terms: [toaster, toast]
+      pull to open:
+        subject_terms: [handle, knob, doorknob]
+        object_terms: [door, drawer, cabinet, fridge, refrigerator, freezer, microwave, oven]
+      push down to start toasting:
+        subject_terms: [button, lever, handle]
+        object_terms: [toaster, toast]
+      push to flush toilet:
+        subject_terms: [button, handle, knob, lever, flush]
+        object_terms: [toilet, cistern]
+      run water into:
+        subject_terms: [faucet, tap, dispenser, sink]
+        object_terms: [sink, bathtub, tub, cup, mug, pot, kettle, bowl, bottle, jar]
+      switch on or off:
+        subject_terms: [switch, button, remote]
+        object_terms: [lamp, light, television, tv, appliance, coffee, toaster]
+      turn on/off:
+        subject_terms: [knob, switch, button]
+        object_terms: [stove, burner, oven, microwave, appliance]
+      water and nourish:
+        subject_terms: [watering, faucet, tap, can]
+        object_terms: [plant]
+  include_ontology_fallback_edges: true
+  ontology_fallback_max_targets_per_subject: 5
+  ontology_fallback_confidence: 0.80
+  min_output_confidence: 0.50
+  include_gnn_family_edges: true
+  confidence_fusion: qwen
+  cache_filename: functional_relation_cache.json

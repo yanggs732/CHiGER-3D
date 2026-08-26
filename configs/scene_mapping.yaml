@@ -1,0 +1,18 @@
+extends: ../src/funfact/config/default_config.yaml
+
+gaussian_scene:
+  export_semantic_dataset: true
+
+nodes_constructor:
+  objects_associator:
+    multi_view_name_fusion:
+      default:
+        enabled: true
+        max_names: 2
+        node_types: [object, part]
+        only_on_disagreement: true
+        minimum_majority_fraction:
+          part: 0.9
+        parent_context:
+          enabled: true
+          overlap_threshold: 0.5

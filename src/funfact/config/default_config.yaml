@@ -1,0 +1,68 @@
+pipeline:
+  output_dir: output
+  viz_image_width: 800
+
+gaussian_scene:
+  export_semantic_dataset: false
+  semantic_dataset_dir: semantic_dataset
+  validation_ratio: 0.2
+  split_seed: 0
+  match_voxel_size: 0.03
+  max_match_points: 4096
+
+scene_analyzer:
+  backend: qwen
+  qwen:
+    model_name_or_path: Qwen/Qwen2.5-VL-7B-Instruct
+    device: cuda
+    torch_dtype: bfloat16
+    min_pixels: 200704
+    max_pixels: 1003520
+    max_new_tokens: 2048
+    retries: 1
+  gpt_agent:
+    model: gpt-4.1
+
+item_detector:
+  device: cuda
+  grounding_dino_checkpoint: models/groundingdino_swint_ogc.pth
+  box_threshold: 0.365
+  text_threshold: 0.25
+  supplemental_object_thresholds: {}
+  supplemental_context_rules: {}
+
+nodes_constructor:
+  save_per_step_objects: true
+  sentence_transformer:
+    model_name_or_path: all-MiniLM-L6-v2
+    device: cuda
+  dino_generator:
+    model: dinov2_vits14_reg_lc
+    load_size: 448
+    stride: 7
+    facet: value
+    device: cuda
+  detections_assembler:
+    mask_conf_threshold: 0.4
+    mask_area_threshold: 10
+    max_bbox_area_ratio: 0.75
+    min_points_threshold: 10
+    downsample_voxel_size: 0.02
+    dbscan_remove_noise: true
+    dbscan_eps: 0.05
+    dbscan_min_points: 10
+  objects_associator:
+    merge_det_obj_spatial_sim_thresh: 0.03
+    merge_det_obj_visual_sim_thresh: 0.5
+    require_name_compatibility: true
+    name_compatibility_threshold: 0.8
+    name_alias_groups:
+      - [couch, sofa]
+      - [pillow, cushion]
+      - [lamp, floor lamp]
+      - [rug, carpet]
+      - [wall, shower wall]
+    downsample_voxel_size: 0.025
+    merge_objects_overlap_thresh: 0.7
+    merge_objects_visual_sim_thresh: 0.4
+    merge_objects_semantic_sim_thresh: 0.5

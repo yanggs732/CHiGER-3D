@@ -1,0 +1,56 @@
+data:
+  packed_directory: data/3dssg/packed
+  train_split_file: data/3dssg/train_scans.txt
+  validation_split_file: data/3dssg/validation_scans.txt
+  test_split_file: configs/splits/rio10_all_scans.txt
+  exclude_scenes_file: configs/splits/rio10_all_scans.txt
+  exclude_test_from_validation: true
+  strict_packed_files: true
+  relation_bank: artifacts/relation_embeddings.npz
+  semantic_feature_source: packed_clip
+  geometry_feature_mode: packed_obb
+
+model:
+  semantic_dim: 768
+  node_geometry_dim: 19
+  edge_geometry_dim: 19
+  view_stats_dim: 6
+  relation_embedding_dim: 512
+  hidden_dim: 512
+  num_heads: 8
+  num_layers: 3
+  num_relation_families: 4
+  dropout: 0.10
+  attention_dropout: 0.05
+  family_bias_scale: 0.25
+  use_cross_view_gate: true
+  use_hierarchy: true
+  use_reverse_coupling: true
+
+loss:
+  relation_weight: 1.0
+  alignment_weight: 0.25
+  existence_weight: 0.30
+  family_weight: 0.15
+  inverse_weight: 0.20
+  exclusivity_weight: 0.10
+  reliability_weight: 0.05
+  router_balance_weight: 0.01
+  positive_weight: 4.0
+  negative_focal_gamma: 2.0
+  positive_focal_gamma: 0.0
+
+training:
+  device: cuda
+  epochs: 80
+  batch_size: 4
+  num_workers: 8
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  warmup_epochs: 5
+  gradient_clip_norm: 1.0
+  mixed_precision: true
+  seed: 2026
+
+output:
+  directory: output/relation_gnn

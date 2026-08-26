@@ -1,0 +1,168 @@
+coordinate_system:
+  right_axis: +x
+  front_axis: +y
+  up_axis: +z
+  unit: meter
+
+candidate_pairs:
+  max_center_distance_m: 3.0
+  max_surface_distance_m: 1.5
+  max_neighbors_per_instance: 12
+  include_known_hierarchy: true
+  include_potential_support: true
+  potential_support_max_gap_m: 0.20
+  potential_support_min_xy_overlap: 0.20
+
+geometry_rules:
+  axis_absolute_tolerance_m: 0.05
+  axis_normalized_tolerance: 0.25
+  near_surface_distance_m: 0.30
+  far_surface_distance_m: 1.50
+  contact_surface_distance_m: 0.025
+  overlap_iou_threshold: 0.01
+  inside_ratio_threshold: 0.90
+  support_max_vertical_gap_m: 0.08
+  support_max_penetration_m: 0.05
+  support_min_xy_overlap: 0.35
+  potential_part_min_containment: 0.50
+  potential_part_max_volume_ratio: 0.25
+  potential_part_require_contact: true
+  known_hierarchy_confidence: 0.99
+  max_relation_confidence: 1.0
+
+graph_context:
+  enabled: true
+  backend: chiger
+  checkpoint_path: checkpoints/relation_gnn.pt
+  device: cuda
+  semantic_feature_dim: 768
+  semantic_feature_source: compatible_or_multiview_label_clip
+  minimum_feature_coverage: 1.0
+  missing_feature_policy: skip_scene
+  center_node_geometry: true
+  relationship_encoder_model: jinaai/jina-embeddings-v3
+  relationship_embeddings_cache: artifacts/relation_embeddings.npz
+  relationship_encoder_local_files_only: false
+  include_in_llm_prompt: true
+  top_k: 3
+  max_relations_per_edge: 2
+  min_similarity: 0.10
+  min_top1_margin: 0.005
+  confidence_temperature: 0.10
+  none_blocks_edge: true
+  relationship_vocabulary:
+    - none
+    - supported by
+    - left
+    - right
+    - front
+    - behind
+    - close by
+    - inside
+    - bigger than
+    - smaller than
+    - higher than
+    - lower than
+    - same symmetry as
+    - same as
+    - attached to
+    - standing on
+    - lying on
+    - hanging on
+    - connected to
+    - leaning against
+    - part of
+    - belonging to
+    - build in
+    - standing in
+    - cover
+    - lying in
+    - hanging in
+  relation_map:
+    none: null
+    supported by: supported_by
+    left: left_of
+    right: right_of
+    front: in_front_of
+    behind: behind
+    close by: near
+    inside: inside
+    bigger than: bigger_than
+    smaller than: smaller_than
+    higher than: above
+    lower than: below
+    same symmetry as: same_symmetry_as
+    same as: same_as
+    attached to: attached_to
+    standing on: supported_by
+    lying on: supported_by
+    hanging on: attached_to
+    connected to: connected_to
+    leaning against: leaning_against
+    part of: part_of
+    belonging to: part_of
+    build in: part_of
+    standing in: inside
+    cover: cover
+    lying in: inside
+    hanging in: inside
+
+llm:
+  backend: qwen
+  dry_run: false
+  model_name_or_path: Qwen/Qwen2.5-VL-7B-Instruct
+  device: cuda
+  torch_dtype: bfloat16
+  min_pixels: 200704
+  max_pixels: 1003520
+  max_new_tokens: 1024
+  retries: 1
+  max_pairs: 256
+  cache_path: relation_llm_cache.json
+  api_model: ""
+  api_base_url: null
+  api_key_env: OPENAI_API_KEY
+  timeout_s: 60.0
+  allow_open_vocabulary_functional_relations: true
+  image_evidence_enabled: true
+  scene_context_max_nodes: 32
+  semantic_top_k: 5
+  visual_top_k: 2
+  visual_max_side: 768
+  structural_relations:
+    - part_of
+    - has_part
+    - attached_to
+    - connected_to
+    - mounted_on
+    - support
+    - supported_by
+    - same_as
+  functional_relations:
+    - used_to_open
+    - used_to_control
+    - supports_function_of
+    - functionally_associated_with
+
+consistency:
+  attachment_max_surface_distance_m: 0.08
+  connected_max_surface_distance_m: 0.15
+  require_geometry_for_attachment: true
+  require_geometry_for_support: true
+  allow_heuristic_part_of: false
+  heuristic_part_min_containment: 0.80
+  heuristic_part_max_volume_ratio: 0.25
+  min_confidence: 0.0
+  structural_relation_source: llm_only
+  support_evidence_max_surface_distance_m: 0.05
+  support_evidence_min_xy_overlap: 0.35
+  support_evidence_min_center_delta_m: 0.0
+  support_evidence_max_penetration_m: 0.65
+  support_evidence_max_gap_m: 0.08
+
+output:
+  scene_graph_filename: scene_graph.json
+  triplets_filename: triplets.json
+  debug_filename: relation_debug.json
+  include_debug_report: true
+  include_clip_feature: false
